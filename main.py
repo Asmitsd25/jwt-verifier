@@ -4,7 +4,14 @@ from pydantic import BaseModel
 import jwt
 from jwt import InvalidTokenError
 
-app = FastAPI()
+app = FastAPI(
+    title="JWT Verifier",
+    version="1.0.0"
+)
+
+# -------------------------------
+# Configuration
+# -------------------------------
 
 PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2okOHspNjgA+2rTLbeuY
@@ -20,20 +27,38 @@ ISSUER = "https://idp.exam.local"
 AUDIENCE = "tds-n02k4p77.apps.exam.local"
 
 
+# -------------------------------
+# Request Model
+# -------------------------------
+
 class TokenRequest(BaseModel):
     token: str
 
 
+# -------------------------------
+# Routes
+# -------------------------------
+
 @app.get("/")
 def home():
-    return {"message": "JWT Verifier Running"}
+    return {
+        "message": "JWT Verifier Running"
+    }
+
+
+@app.get("/ping")
+def ping():
+    return {
+        "status": "pong",
+        "version": "1.0"
+    }
 
 
 @app.post("/verify")
-def verify(req: TokenRequest):
+def verify(request: TokenRequest):
     try:
         payload = jwt.decode(
-            req.token,
+            request.token,
             PUBLIC_KEY,
             algorithms=["RS256"],
             issuer=ISSUER,
@@ -52,3 +77,4 @@ def verify(req: TokenRequest):
             status_code=401,
             content={"valid": False},
         )
+    
